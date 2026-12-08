@@ -1,0 +1,52 @@
+# Configuration de base = production.
+#   prod : docker compose up --build -d
+#   dev  : docker compose -f compose.yaml -f compose.dev.yaml up --build
+# Variables lues dans .env (à créer depuis .env.example).
+name: ft_transcendence
+
+services:
+  db:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?définir POSTGRES_USER dans .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?définir POSTGRES_PASSWORD dans .env}
+      POSTGRES_DB: ${POSTGRES_DB:?définir POSTGRES_DB dans .env}
+    volumes:
+      # Postgres >= 18 : on monte le parent, les données sont dans /var/lib/postgresql/18/docker
+      - db-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  back:
+    build:
+      context: ./back
+      target: prod
+    restart: unless-stopped
+    environment:
+      PORT: 8080
+      DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8080:8080"
+
+  front:
+    build:
+      context: ./front
+      target: prod
+    restart: unless-stopped
+    environment:
+      # Appels faits pendant le SSR : réseau interne Docker, pas localhost.
+      API_URL: http://back:8080
+    depends_on:
+      - back
+    ports:
+      - "3000:3000"
+
+volumes:
+  db-data:
