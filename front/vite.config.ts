@@ -1,6 +1,7 @@
 import { fileRoutes } from "filesystem-routing/vite";
 import { defineConfig } from "vitest/config";
 import solid from "@solidjs/vite-plugin";
+import tailwindcss from "@tailwindcss/vite";
 
 export default defineConfig({
     // Turnkey client mode: no index.html and no mount file — the plugin generates
@@ -16,6 +17,7 @@ export default defineConfig({
             diagnostics: true,
         }),
         fileRoutes({ types: true }),
+        tailwindcss(),
     ],
     server: {
         port: 3000,
