@@ -1,0 +1,94 @@
+#!/usr/bin/env python3
+"""Vérifie le message de commit et le nom de branche avec les règles de gitinette.
+
+Les expressions régulières sont importées depuis ./gitinette : une seule source
+de vérité, le hook ne peut pas diverger de l'outil utilisé à l'évaluation.
+"""
+
+import importlib.machinery
+import importlib.util
+import pathlib
+import subprocess
+import sys
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+
+
+def load_gitinette():
+    sys.dont_write_bytecode = True  # pas de __pycache__/ à la racine du dépôt
+    loader = importlib.machinery.SourceFileLoader("gitinette", str(ROOT / "gitinette"))
+    spec = importlib.util.spec_from_loader("gitinette", loader)
+    module = importlib.util.module_from_spec(spec)
+    loader.exec_module(module)
+    return module
+
+
+def git(*args):
+    result = subprocess.run(["git", *args], capture_output=True, text=True)
+    return result.returncode, result.stdout.strip()
+
+
+def read_message(message_file):
+    """Renvoie (première ligne non vide, le message contient-il du texte hors commentaires ?).
+
+    Git passe le message brut au hook ; selon le mode (éditeur, -m, -F, commit.cleanup)
+    il supprimera ou gardera ensuite les lignes « # ». Le hook ne peut pas le savoir :
+    on regarde donc la première ligne telle quelle, sans deviner.
+    """
+    text = pathlib.Path(message_file).read_text(encoding="utf-8")
+    first, has_content = "", False
+    for line in text.splitlines():
+        if line.startswith("# ------------------------ >8"):
+            break  # `git commit -v` : le diff qui suit n'est pas le message
+        if not line.strip():
+            continue
+        first = first or line.strip()
+        has_content = has_content or not line.startswith("#")
+    return first, has_content
+
+
+def main():
+    gitinette = load_gitinette()
+    errors = []
+
+    # Les merge commits (git merge --no-ff) ne suivent pas Conventional Commits.
+    is_merge = git("rev-parse", "-q", "--verify", "MERGE_HEAD")[0] == 0
+    subject, has_content = read_message(sys.argv[1])
+
+    if not has_content:
+        return 0  # message vide : git annule lui-même le commit
+
+    # fixup!/squash!/amend! disparaissent au `git rebase -i --autosquash`.
+    is_fixup = subject.startswith(("fixup! ", "squash! ", "amend! "))
+
+    if subject.startswith("#"):
+        errors.append(
+            f'le message commence par "{subject}" : selon le mode, git garde cette ligne\n'
+            f"    comme sujet du commit. Supprime-la pour commencer par type(scope): ..."
+        )
+    elif not is_merge and not is_fixup and not gitinette.COMMIT_RE.match(subject):
+        types = "|".join(gitinette.COMMIT_TYPES)
+        errors.append(
+            f'message "{subject}" invalide.\n'
+            f"    Format attendu : type(scope): description (scope facultatif)\n"
+            f"    Types : {types}\n"
+            f"    Exemple : feat(auth): add 42 OAuth login"
+        )
+
+    code, branch = git("symbolic-ref", "--short", "-q", "HEAD")
+    if code == 0 and branch not in ("main", "master") and not gitinette.BRANCH_RE.match(branch):
+        errors.append(
+            f'branche "{branch}" invalide : attendu <type>/<nom>, ex. feat/auth\n'
+            f"    Renommer : git branch -m <type>/<nom>"
+        )
+
+    if errors:
+        for error in errors:
+            print(f"commit-msg : {error}", file=sys.stderr)
+        print("commit-msg : ton message est conservé dans .git/COMMIT_EDITMSG", file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

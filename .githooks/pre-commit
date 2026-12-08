@@ -1,0 +1,38 @@
+#!/bin/sh
+# Vérifications rapides avant chaque commit (ne modifie aucun fichier).
+# Activation, une fois par clone : git config core.hooksPath .githooks
+set -e
+
+staged=$(git diff --cached --name-only)
+[ -z "$staged" ] && exit 0
+
+# 1. Secrets : aucun .env indexé (les .env.example restent autorisés).
+envs=$(printf '%s\n' "$staged" | grep -E '(^|/)\.env(\..+)?$' | grep -vE '\.example$' || true)
+if [ -n "$envs" ]; then
+    echo "pre-commit : fichier(s) d'environnement indexé(s), retire-les avec git restore --staged :" >&2
+    printf '  %s\n' $envs >&2
+    exit 1
+fi
+
+# 2. Back : formatage Rust.
+if printf '%s\n' "$staged" | grep -q '^back/'; then
+    echo "pre-commit : back -> cargo fmt --check"
+    (cd back && cargo fmt --check) || {
+        echo "pre-commit : lance 'cargo fmt' dans back/ puis réindexe." >&2
+        exit 1
+    }
+fi
+
+# 3. Front : formatage + lint.
+if printf '%s\n' "$staged" | grep -q '^front/'; then
+    if [ ! -d front/node_modules ]; then
+        echo "pre-commit : front/node_modules absent, lance 'npm ci' dans front/." >&2
+        exit 1
+    fi
+    echo "pre-commit : front -> format:check + lint"
+    (cd front && npm run --silent format:check) || {
+        echo "pre-commit : lance 'npm run format' dans front/ puis réindexe." >&2
+        exit 1
+    }
+    (cd front && npm run --silent lint)
+fi

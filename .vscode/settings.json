@@ -1,0 +1,19 @@
+{
+    "editor.formatOnSave": true,
+    "editor.formatOnSaveMode": "file",
+
+    // Chemins relatifs au dossier ouvert (la racine du dépôt) : oxfmt/oxlint
+    // sont installés dans front/node_modules, pas à la racine.
+    "oxc.path.oxfmt": "front/node_modules/oxfmt/bin/oxfmt",
+    "oxc.path.oxlint": "front/node_modules/oxlint/bin/oxlint",
+
+    "[javascript]": { "editor.defaultFormatter": "oxc.oxc-vscode" },
+    "[javascriptreact]": { "editor.defaultFormatter": "oxc.oxc-vscode" },
+    "[typescript]": { "editor.defaultFormatter": "oxc.oxc-vscode" },
+    "[typescriptreact]": { "editor.defaultFormatter": "oxc.oxc-vscode" },
+    "[json]": { "editor.defaultFormatter": "oxc.oxc-vscode" },
+    "[jsonc]": { "editor.defaultFormatter": "oxc.oxc-vscode" },
+    "[css]": { "editor.defaultFormatter": "oxc.oxc-vscode" },
+
+    "[rust]": { "editor.defaultFormatter": "rust-lang.rust-analyzer" }
+}

@@ -1,0 +1,101 @@
+// Réglages Zed du projet.
+// Front : oxfmt de front/node_modules, appelé via stdin (même version que la CI).
+// Back : rustfmt via rust-analyzer.
+{
+    "languages": {
+        "JavaScript": {
+            "format_on_save": "on",
+            "prettier": { "allowed": false },
+            "formatter": {
+                "external": {
+                    "command": "sh",
+                    "arguments": [
+                        "-c",
+                        "cd \"$(git -C \"$(dirname \"$1\")\" rev-parse --show-toplevel)/front\" && exec node_modules/.bin/oxfmt --stdin-filepath \"$1\"",
+                        "--",
+                        "{buffer_path}"
+                    ]
+                }
+            }
+        },
+        "TypeScript": {
+            "format_on_save": "on",
+            "prettier": { "allowed": false },
+            "formatter": {
+                "external": {
+                    "command": "sh",
+                    "arguments": [
+                        "-c",
+                        "cd \"$(git -C \"$(dirname \"$1\")\" rev-parse --show-toplevel)/front\" && exec node_modules/.bin/oxfmt --stdin-filepath \"$1\"",
+                        "--",
+                        "{buffer_path}"
+                    ]
+                }
+            }
+        },
+        "TSX": {
+            "format_on_save": "on",
+            "prettier": { "allowed": false },
+            "formatter": {
+                "external": {
+                    "command": "sh",
+                    "arguments": [
+                        "-c",
+                        "cd \"$(git -C \"$(dirname \"$1\")\" rev-parse --show-toplevel)/front\" && exec node_modules/.bin/oxfmt --stdin-filepath \"$1\"",
+                        "--",
+                        "{buffer_path}"
+                    ]
+                }
+            }
+        },
+        "JSON": {
+            "format_on_save": "on",
+            "prettier": { "allowed": false },
+            "formatter": {
+                "external": {
+                    "command": "sh",
+                    "arguments": [
+                        "-c",
+                        "cd \"$(git -C \"$(dirname \"$1\")\" rev-parse --show-toplevel)/front\" && exec node_modules/.bin/oxfmt --stdin-filepath \"$1\"",
+                        "--",
+                        "{buffer_path}"
+                    ]
+                }
+            }
+        },
+        "JSONC": {
+            "format_on_save": "on",
+            "prettier": { "allowed": false },
+            "formatter": {
+                "external": {
+                    "command": "sh",
+                    "arguments": [
+                        "-c",
+                        "cd \"$(git -C \"$(dirname \"$1\")\" rev-parse --show-toplevel)/front\" && exec node_modules/.bin/oxfmt --stdin-filepath \"$1\"",
+                        "--",
+                        "{buffer_path}"
+                    ]
+                }
+            }
+        },
+        "CSS": {
+            "format_on_save": "on",
+            "prettier": { "allowed": false },
+            "formatter": {
+                "external": {
+                    "command": "sh",
+                    "arguments": [
+                        "-c",
+                        "cd \"$(git -C \"$(dirname \"$1\")\" rev-parse --show-toplevel)/front\" && exec node_modules/.bin/oxfmt --stdin-filepath \"$1\"",
+                        "--",
+                        "{buffer_path}"
+                    ]
+                }
+            }
+        },
+        "Rust": {
+            "format_on_save": "on",
+            "formatter": "language_server"
+        }
+    }
+}
