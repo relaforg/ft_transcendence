@@ -1,0 +1,36 @@
+# Surcharge de développement, appliquée par-dessus compose.yaml :
+#   docker compose -f compose.yaml -f compose.dev.yaml up --build
+# Code monté depuis l'hôte + rechargement automatique (Vite HMR, watchexec).
+# Après un changement de dépendances front : ajouter -V (recrée le volume node_modules).
+
+services:
+  db:
+    ports:
+      - "5432:5432" # accès depuis l'hôte (psql, client SQL)
+
+  back:
+    build:
+      target: dev
+      args:
+        UID: ${HOST_UID:-0}
+        GID: ${HOST_GID:-0}
+    restart: "no"
+    volumes:
+      - ./back:/app
+      - back-target:/app/target # artefacts de compilation hors du dossier de l'hôte
+      - cargo-registry:/cargo/registry # crates téléchargées, gardées entre deux builds
+
+  front:
+    build:
+      target: dev
+      args:
+        UID: ${HOST_UID:-0}
+        GID: ${HOST_GID:-0}
+    restart: "no"
+    volumes:
+      - ./front:/app
+      - /app/node_modules # node_modules du conteneur (binaires Linux/musl), pas celui de l'hôte
+
+volumes:
+  back-target:
+  cargo-registry:
