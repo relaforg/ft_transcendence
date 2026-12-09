@@ -27,7 +27,7 @@ impl IntoResponse for ApiError {
             ApiError::Forbidden => (StatusCode::FORBIDDEN, "forbidden"),
             ApiError::Internal(_) => (StatusCode::INTERNAL_SERVER_ERROR, "internal_error"),
         };
-        return (status, Json(ApiErrorBody { error: message })).into_response();
+        (status, Json(ApiErrorBody { error: message })).into_response()
     }
 }
 
