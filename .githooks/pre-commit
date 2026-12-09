@@ -14,13 +14,14 @@ if [ -n "$envs" ]; then
     exit 1
 fi
 
-# 2. Back : formatage Rust.
+# 2. Back : formatage + lint (même commande clippy que la CI).
 if printf '%s\n' "$staged" | grep -q '^back/'; then
-    echo "pre-commit : back -> cargo fmt --check"
+    echo "pre-commit : back -> cargo fmt --check + clippy"
     (cd back && cargo fmt --check) || {
         echo "pre-commit : lance 'cargo fmt' dans back/ puis réindexe." >&2
         exit 1
     }
+    (cd back && cargo clippy --all-targets -- -D warnings)
 fi
 
 # 3. Front : formatage + lint.
