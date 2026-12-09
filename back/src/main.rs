@@ -2,6 +2,10 @@ use axum::{Json, Router, http::StatusCode, response::IntoResponse, routing::get,
 use serde::Serialize;
 use tokio::net::TcpListener;
 
+use crate::endpoint::health::health;
+
+mod endpoint;
+
 type ApiResult<T> = Result<Json<T>, ApiError>;
 
 enum ApiError {
@@ -24,15 +28,6 @@ impl IntoResponse for ApiError {
         };
         return (status, Json(ApiErrorBody { error: message })).into_response();
     }
-}
-
-#[derive(Serialize)]
-struct Health {
-    status: &'static str,
-}
-
-async fn health() -> ApiResult<Health> {
-    Ok(Json(Health { status: "healthy" }))
 }
 
 #[tokio::main]
