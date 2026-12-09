@@ -15,6 +15,8 @@ services:
         UID: ${HOST_UID:-0}
         GID: ${HOST_GID:-0}
     restart: "no"
+    environment:
+        CARGO_TERM_COLOR: always
     volumes:
       - ./back:/app
       - back-target:/app/target # artefacts de compilation hors du dossier de l'hôte
