@@ -31,6 +31,9 @@ fclean:
 
 re: fclean all
 
+update_openapi:
+	cd back && UPDATE_OPENAPI=1 cargo test
+
 .env:
 	@echo "Fichier .env manquant : cp .env.example .env puis adapte-le." >&2
 	@exit 1
