@@ -1,5 +1,3 @@
-use std::fs::{read, write};
-
 use axum::{Json, http::StatusCode, response::IntoResponse, serve};
 use serde::Serialize;
 use tokio::net::TcpListener;
@@ -46,6 +44,7 @@ async fn main() {
 
 #[test]
 fn openapi_spec_is_up_to_date() {
+    use std::fs::{read, write};
     let path = concat!(env!("CARGO_MANIFEST_DIR"), "/openapi.json");
     let (_, api) = api().split_for_parts();
     let generated = api.to_pretty_json().unwrap();
