@@ -8,6 +8,7 @@ mod endpoint;
 
 type ApiResult<T> = Result<Json<T>, ApiError>;
 
+#[allow(dead_code)]
 enum ApiError {
     NotFound,
     Forbidden,
