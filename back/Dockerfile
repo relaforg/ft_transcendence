@@ -11,13 +11,14 @@ RUN mkdir -p /cargo/registry /app/target && chown -R "$UID:$GID" /cargo /app
 USER $UID:$GID
 WORKDIR /app
 EXPOSE 8080
-CMD ["watchexec", "--restart", "--watch", "src", "--watch", "Cargo.toml", "--", "cargo", "run"]
+CMD ["watchexec", "--restart", "--watch", "src", "--watch", "Cargo.toml", "--watch", "migration", "--", "cargo", "run"]
 
 # ---- build : binaire release ----
 FROM rust:1-slim-trixie AS build
 WORKDIR /app
 COPY Cargo.toml Cargo.lock ./
 COPY src ./src
+COPY migration ./migration
 RUN --mount=type=cache,target=/usr/local/cargo/registry \
     --mount=type=cache,target=/app/target \
     cargo build --release --locked \

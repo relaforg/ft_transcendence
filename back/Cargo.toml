@@ -2,6 +2,11 @@
 name = "back"
 version = "0.1.0"
 edition = "2024"
+default-run = "back"
+
+[workspace]
+members = [".", "migration"]
+default-members = [".", "migration"]
 
 [dependencies]
 axum = "0.8.9"
@@ -9,3 +14,5 @@ serde = { version = "1.0.230", features = ["derive"] }
 tokio = { version = "1.54.1", features = ["macros", "rt-multi-thread"] }
 utoipa = "6.0.0"
 utoipa-axum = "0.3.0"
+sea-orm = { version = "2.0.0", features = [ "sqlx-postgres", "runtime-tokio-rustls", "macros" ] }
+migration = { path = "migration" }
