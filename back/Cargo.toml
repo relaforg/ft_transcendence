@@ -16,3 +16,4 @@ utoipa = "6.0.0"
 utoipa-axum = "0.3.0"
 sea-orm = { version = "2.0.0", features = [ "sqlx-postgres", "runtime-tokio-rustls", "macros" ] }
 migration = { path = "migration" }
+argon2 = "0.6.0"
