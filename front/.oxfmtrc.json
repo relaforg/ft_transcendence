@@ -1,5 +1,5 @@
 {
     "$schema": "./node_modules/oxfmt/configuration_schema.json",
-    "ignorePatterns": ["file-routes.d.ts"],
+    "ignorePatterns": ["file-routes.d.ts", "openapi_schema.d.ts"],
     "sortTailwindcss": true
 }
