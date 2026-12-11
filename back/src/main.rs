@@ -1,4 +1,6 @@
 use axum::{Json, http::StatusCode, response::IntoResponse, serve};
+use migration::MigratorTrait;
+use sea_orm::{Database, DatabaseConnection};
 use serde::Serialize;
 use tokio::net::TcpListener;
 use utoipa_axum::{router::OpenApiRouter, routes};
@@ -30,14 +32,28 @@ impl IntoResponse for ApiError {
     }
 }
 
-fn api() -> OpenApiRouter {
+#[allow(dead_code)]
+#[derive(Clone)]
+struct ApiState {
+    db: DatabaseConnection,
+}
+
+fn api() -> OpenApiRouter<ApiState> {
     OpenApiRouter::new().routes(routes!(endpoint::health::health))
 }
 
 #[tokio::main]
 async fn main() {
+    let db_url = std::env::var("DATABASE_URL").expect("No DATABASE_URL given");
+    let db = Database::connect(db_url)
+        .await
+        .expect("Cannot connect to the database");
+    migration::Migrator::up(&db, None)
+        .await
+        .expect("Cannot perform migration");
     let port = std::env::var("PORT").expect("PORT must be set");
     let (router, _) = api().split_for_parts();
+    let router = router.with_state(ApiState { db });
     let listener = TcpListener::bind(format!("0.0.0.0:{port}")).await.unwrap();
     serve(listener, router).await.unwrap();
 }
