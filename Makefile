@@ -15,7 +15,7 @@ dev: .env
 
 ## db         : lance uniquement Postgres
 db:
-	docker compose up -d db
+	$(COMPOSE_DEV) up -d db
 
 # COMPOSE_DEV connaît tous les services et volumes, dev comme prod.
 down:
