@@ -14,7 +14,8 @@
         "lint": "oxlint src",
         "format": "oxfmt",
         "format:check": "oxfmt --check",
-        "start": "node --env-file-if-exists=.env dist/server/node.js"
+        "start": "node --env-file-if-exists=.env dist/server/node.js",
+        "gen:api": "npx openapi-typescript@7.13.0 ../back/openapi.json -o src/openapi_schema.d.ts"
     },
     "dependencies": {
         "@solidjs/meta": "^2.0.0",
