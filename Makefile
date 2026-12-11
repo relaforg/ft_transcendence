@@ -32,7 +32,8 @@ fclean:
 re: fclean all
 
 update_openapi:
-	cd back && UPDATE_OPENAPI=1 cargo test
+	cd back && UPDATE_OPENAPI=1 cargo test openapi_spec_is_up_to_date
+	npx openapi-typescript@7.13.0 back/openapi.json -o front/src/openapi_schema.d.ts
 
 .env:
 	@echo "Fichier .env manquant : cp .env.example .env puis adapte-le." >&2
