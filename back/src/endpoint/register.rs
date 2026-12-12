@@ -30,7 +30,8 @@ pub struct Register {
     responses(
         (status = CREATED, body = UserDto, headers(("set-cookie" = String))),
         (status = CONFLICT, body = ApiErrorBody),
-        (status = BAD_REQUEST, body = ApiErrorBody)
+        (status = BAD_REQUEST, body = ApiErrorBody),
+        (status = INTERNAL_SERVER_ERROR, body = ApiErrorBody)
     ),
     tag = "auth")]
 pub async fn register(

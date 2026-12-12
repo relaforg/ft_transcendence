@@ -60,7 +60,7 @@ struct ApiState {
 fn api() -> OpenApiRouter<ApiState> {
     OpenApiRouter::new()
         .routes(routes!(endpoint::health::health))
-        .routes(routes!(endpoint::auth::register))
+        .routes(routes!(endpoint::register::register))
 }
 
 #[tokio::main]
