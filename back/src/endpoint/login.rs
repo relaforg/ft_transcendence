@@ -35,7 +35,7 @@ pub async fn login(
     State(state): State<ApiState>,
     Json(body): Json<Login>,
 ) -> Result<impl IntoResponse, ApiError> {
-    if !(12..=128).contains(&body.password.chars().count()) {
+    if body.password.chars().count() > 128 {
         return Err(ApiError::InvalidCredentials);
     }
 
