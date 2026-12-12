@@ -61,6 +61,7 @@ fn api() -> OpenApiRouter<ApiState> {
     OpenApiRouter::new()
         .routes(routes!(endpoint::health::health))
         .routes(routes!(endpoint::register::register))
+        .routes(routes!(endpoint::login::login))
 }
 
 #[tokio::main]
