@@ -52,7 +52,7 @@ pub async fn register(
     let password_hash = tokio::task::spawn_blocking(move || hash(&password)).await??;
     let user = users::ActiveModel {
         password_hash: Set(password_hash),
-        email: Set(email.into()),
+        email: Set(email),
         name: Set(name.into()),
         ..Default::default()
     };

@@ -55,9 +55,7 @@ pub fn hash_token(token: &str) -> Option<Vec<u8>> {
     if token.len() != 64 {
         return None;
     }
-    let Some(dec) = <[u8; 32]>::from_hex(token).ok() else {
-        return None;
-    };
+    let dec = <[u8; 32]>::from_hex(token).ok()?;
     Some(digest(&dec))
 }
 
@@ -80,11 +78,9 @@ pub fn read_token(headers: &HeaderMap) -> Option<String> {
         let Ok(s) = value.to_str() else {
             continue;
         };
-        for result in Cookie::split_parse(s) {
-            if let Ok(cookie) = result {
-                if cookie.name() == COOKIE_NAME {
-                    return Some(cookie.value().to_string());
-                }
+        for cookie in Cookie::split_parse(s).flatten() {
+            if cookie.name() == COOKIE_NAME {
+                return Some(cookie.value().to_string());
             }
         }
     }
