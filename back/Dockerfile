@@ -3,6 +3,8 @@
 # ---- dev : recompile et relance à chaque modification de src/ ou Cargo.toml ----
 FROM rust:1-slim-trixie AS dev
 RUN cargo install --locked watchexec-cli
+RUN rustup component add clippy
+ENV RUSTC_WORKSPACE_WRAPPER=clippy-driver
 # Après l'install : changer d'UID ne relance pas la longue compilation de watchexec.
 ARG UID=1000
 ARG GID=1000
