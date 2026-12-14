@@ -11,11 +11,12 @@ mod auth;
 mod endpoint;
 #[allow(unused_imports)]
 mod entities;
+mod extractor;
 
 type ApiResult<T> = Result<Json<T>, ApiError>;
 
 #[allow(dead_code)]
-enum ApiError {
+pub enum ApiError {
     NotFound,
     Forbidden,
     Unauthorized,
@@ -63,6 +64,7 @@ fn api() -> OpenApiRouter<ApiState> {
         .routes(routes!(endpoint::register::register))
         .routes(routes!(endpoint::login::login))
         .routes(routes!(endpoint::logout::logout))
+        .routes(routes!(endpoint::me::me))
 }
 
 #[tokio::main]
