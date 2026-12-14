@@ -1,1 +1,236 @@
 @import "tailwindcss";
+
+@custom-variant dark (&:where(:root:not([data-theme="light"]) *, [data-theme="dark"], [data-theme="dark"] *));
+@custom-variant light (&:where([data-theme="light"], [data-theme="light"] *));
+
+/* ---------- Valeurs brutes, par thème ---------- */
+
+:root,
+[data-theme="dark"] {
+    color-scheme: dark;
+
+    /* Surfaces */
+    --page: #131414; /* fond de l'application, barre latérale */
+    --surface: #1b1c1e; /* panneau principal, cartes, tableaux, champs */
+    --rail: #18191a; /* colonne de droite (fil du dossier, filtres) */
+    --raised: #222426; /* ce qui flotte : dialogues, menus, panneau d'envoi */
+    --line: #2b2d30; /* bordures et séparateurs */
+    --line-soft: #232527; /* séparateurs entre lignes de tableau */
+    --control: #3a3d41; /* contour des champs, boutons secondaires */
+
+    /* Texte */
+    --ink: #ebe9e4; /* texte principal */
+    --muted: #a09e97; /* texte secondaire, métadonnées */
+    --faint: #6f6d68; /* décor seulement (séparateurs « / »), jamais du texte à lire */
+
+    /* Accent ambre : actions */
+    --accent: #f2b54a;
+    --on-accent: #1a1406;
+    --accent-ink: #f5c46e; /* liens, texte en ambre */
+    --accent-soft: #2a2316; /* ligne « Nouveau », fond léger */
+
+    /* IA turquoise */
+    --ai: #7fd6c8;
+    --on-ai: #06201c;
+    --ai-ink: #8fe3d6; /* texte en turquoise, numéros de source */
+    --ai-soft: #142f2b; /* fond des réponses, des étiquettes proposées */
+    --ai-line: #2f5a53; /* contour des blocs IA */
+    --ai-mark: #1d4a43; /* surlignage des passages cités */
+
+    /* États */
+    --ok: #b4d77a;
+    --ok-soft: #262f17;
+    --warn: #e9b44c;
+    --warn-soft: #33280f;
+    --danger: #ff8a70;
+    --danger-soft: #3a1d16;
+    --on-danger: #1b0a06;
+
+    /* Divers */
+    --chip: #26282b; /* étiquettes humaines, badge « PDF » */
+    --chip-ink: #cfcdc6;
+    --folder: #3a2f1a; /* remplissage de l'icône dossier */
+    --av-1: #2f3a52; /* fonds d'avatars */
+    --av-2: #4a3b26;
+    --av-3: #29433a;
+    --av-4: #45304a;
+    --paper: #f4f2ed; /* page d'un document dans l'aperçu */
+    --paper-ink: #22201c;
+    --paper-mark: #c4ece3; /* passage cité sur la page du document */
+    --scrim: rgb(0 0 0 / 0.62);
+    --float: 0 16px 40px rgb(0 0 0 / 0.55);
+}
+
+[data-theme="light"] {
+    color-scheme: light;
+
+    --page: #efeeea;
+    --surface: #ffffff;
+    --rail: #f8f7f4;
+    --raised: #ffffff;
+    --line: #e2e0da;
+    --line-soft: #efeee9;
+    --control: #cfccc4;
+
+    --ink: #1b1a17;
+    --muted: #64615a;
+    --faint: #a3a098;
+
+    --accent: #e9a73c;
+    --on-accent: #1b1a17;
+    --accent-ink: #8a5300;
+    --accent-soft: #fbf0dc;
+
+    --ai: #a6e3d7;
+    --on-ai: #0b2b26;
+    --ai-ink: #0e6b5e;
+    --ai-soft: #e3f5f1;
+    --ai-line: #8fcfc2;
+    --ai-mark: #c4ece3;
+
+    --ok: #3f7a1c;
+    --ok-soft: #e9f2dd;
+    --warn: #7d5200;
+    --warn-soft: #f8ecd0;
+    --danger: #b3321b;
+    --danger-soft: #fbe4dc;
+    --on-danger: #ffffff;
+
+    --chip: #efeee9;
+    --chip-ink: #3f3d38;
+    --folder: #f6e2bb;
+    --av-1: #d9e3f7;
+    --av-2: #f1e3d0;
+    --av-3: #d8ebe2;
+    --av-4: #ecdcef;
+    --paper: #ffffff;
+    --paper-ink: #22201c;
+    --paper-mark: #c4ece3;
+    --scrim: rgb(27 26 23 / 0.45);
+    --float: 0 16px 40px rgb(27 26 23 / 0.18);
+}
+
+/* ---------- Jetons Tailwind ----------
+ * inline : les classes pointent directement sur les variables ci-dessus,
+ * elles suivent donc le thème actif sans dark:.
+ */
+@theme inline {
+    /* bg-page, bg-surface, bg-rail, bg-raised */
+    --color-page: var(--page);
+    --color-surface: var(--surface);
+    --color-rail: var(--rail);
+    --color-raised: var(--raised);
+
+    /* border-line, divide-line-soft, border-control */
+    --color-line: var(--line);
+    --color-line-soft: var(--line-soft);
+    --color-control: var(--control);
+
+    /* text-ink, text-muted, text-faint */
+    --color-ink: var(--ink);
+    --color-muted: var(--muted);
+    --color-faint: var(--faint);
+
+    /* bg-accent text-on-accent, text-accent-ink, bg-accent-soft */
+    --color-accent: var(--accent);
+    --color-on-accent: var(--on-accent);
+    --color-accent-ink: var(--accent-ink);
+    --color-accent-soft: var(--accent-soft);
+
+    /* bg-ai text-on-ai, text-ai-ink, bg-ai-soft, border-ai-line, bg-ai-mark */
+    --color-ai: var(--ai);
+    --color-on-ai: var(--on-ai);
+    --color-ai-ink: var(--ai-ink);
+    --color-ai-soft: var(--ai-soft);
+    --color-ai-line: var(--ai-line);
+    --color-ai-mark: var(--ai-mark);
+
+    --color-ok: var(--ok);
+    --color-ok-soft: var(--ok-soft);
+    --color-warn: var(--warn);
+    --color-warn-soft: var(--warn-soft);
+    --color-danger: var(--danger);
+    --color-danger-soft: var(--danger-soft);
+    --color-on-danger: var(--on-danger);
+
+    --color-chip: var(--chip);
+    --color-chip-ink: var(--chip-ink);
+    --color-folder: var(--folder);
+    --color-av-1: var(--av-1);
+    --color-av-2: var(--av-2);
+    --color-av-3: var(--av-3);
+    --color-av-4: var(--av-4);
+    --color-paper: var(--paper);
+    --color-paper-ink: var(--paper-ink);
+    --color-paper-mark: var(--paper-mark);
+    --color-scrim: var(--scrim);
+
+    /* shadow-float : dialogues, menus, panneau de téléversement */
+    --shadow-float: var(--float);
+}
+
+@theme {
+    /* font-sans, font-mono */
+    --font-sans: "Figtree", "Segoe UI", system-ui, sans-serif;
+    --font-mono: "Fragment Mono", ui-monospace, Menlo, monospace;
+
+    /* Tailles de texte de la maquette (la base du site est 14 px) */
+    --text-caption: 12px; /* métadonnées, aide sous un champ */
+    --text-caption--line-height: 16px;
+    --text-label: 13px; /* boutons, libellés, liens secondaires */
+    --text-label--line-height: 18px;
+    --text-body: 14px; /* texte courant */
+    --text-body--line-height: 20px;
+    --text-section: 15px; /* titres de section (h2) */
+    --text-section--line-height: 22px;
+    --text-lead: 17px; /* réponse de l'IA dans la recherche */
+    --text-lead--line-height: 27px;
+    --text-title: 28px; /* titre de page (h1) */
+    --text-title--line-height: 34px;
+    --text-title--letter-spacing: -0.02em;
+
+    /* Arrondis */
+    --radius-sm: 6px; /* étiquettes, badges */
+    --radius-md: 8px; /* boutons, champs, éléments de navigation */
+    --radius-lg: 12px; /* cartes, encarts (réponse IA, sections) */
+    --radius-xl: 14px; /* panneau principal, panneau de téléversement */
+    --radius-2xl: 16px; /* dialogues, carte de connexion */
+}
+
+/* ---------- Base ---------- */
+@layer base {
+    /* On garde html à 16 px pour que les espacements Tailwind (en rem) restent normaux ;
+     c'est body qui passe à 14 px, la taille de base de la maquette. */
+    html {
+        background-color: var(--page);
+        color: var(--ink);
+        font-family: var(--font-sans);
+    }
+
+    body {
+        font-size: var(--text-body);
+        line-height: var(--text-body--line-height);
+    }
+
+    a {
+        color: var(--accent-ink);
+    }
+
+    :focus-visible {
+        outline: 2px solid var(--accent-ink);
+        outline-offset: 2px;
+    }
+
+    /* Passages retrouvés par l'IA */
+    mark {
+        background-color: var(--ai-mark);
+        color: inherit;
+        padding: 0 2px;
+        border-radius: 2px;
+    }
+
+    input[type="checkbox"],
+    input[type="radio"] {
+        accent-color: var(--accent);
+    }
+}
