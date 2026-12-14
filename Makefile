@@ -11,7 +11,7 @@ up: .env
 
 # Développement (premier plan, Ctrl+C pour arrêter) : make dev
 dev: .env
-	$(COMPOSE_DEV) up --build
+	$(COMPOSE_DEV) up --build -V
 
 ## db         : lance uniquement Postgres
 db:
