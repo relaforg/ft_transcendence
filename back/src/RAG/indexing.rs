@@ -1,11 +1,7 @@
 use crate::{TextFields, TextInput};
 use tantivy::{Index, IndexWriter, doc};
 
-pub fn index_text(
-    index: &Index,
-    fields: &TextFields,
-    texts: &Vec<TextInput>,
-) -> tantivy::Result<()> {
+pub fn index_text(index: &Index, fields: &TextFields, texts: &[TextInput]) -> tantivy::Result<()> {
     let mut index_writer: IndexWriter = index.writer(50_000_000)?;
 
     for (i, text) in texts.iter().enumerate() {

@@ -29,7 +29,7 @@ fn get_texts_scores(
         .reload_policy(ReloadPolicy::OnCommitWithDelay)
         .try_into()?;
     let searcher = reader.searcher();
-    let query_parser = QueryParser::for_index(&index, vec![fields.title, fields.body]);
+    let query_parser = QueryParser::for_index(index, vec![fields.title, fields.body]);
     let query = query_parser.parse_query(query)?;
 
     let mut res: Vec<RetriveScores> = Vec::new();
@@ -41,7 +41,7 @@ fn get_texts_scores(
         let id_value = retrieved_doc.get_first(fields.id).and_then(|v| v.as_u64());
         res.push(RetriveScores {
             id: id_value.expect("Document found without an ID"),
-            score: score,
+            score,
         });
     }
     Ok(res)
@@ -50,10 +50,10 @@ fn get_texts_scores(
 pub fn retrieve_texts(
     index: &Index,
     fields: &TextFields,
-    texts: &Vec<TextInput>,
+    texts: &[TextInput],
     query: &str,
 ) -> tantivy::Result<Vec<TextOutput>> {
-    let scores: Vec<RetriveScores> = get_texts_scores(&index, &fields, query)?;
+    let scores: Vec<RetriveScores> = get_texts_scores(index, fields, query)?;
     let mut res: Vec<TextOutput> = Vec::new();
 
     for RetriveScores { id, score } in scores {
@@ -61,8 +61,8 @@ pub fn retrieve_texts(
         res.push(TextOutput {
             title: data.title,
             body: data.body,
-            id: id,
-            score: score,
+            id,
+            score,
         });
     }
 
