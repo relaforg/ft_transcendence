@@ -1,14 +1,33 @@
 import { JSX } from "@solidjs/web";
-import { omit } from "solid-js";
+import { createUniqueId, omit, Show } from "solid-js";
 
-type Props = JSX.InputHTMLAttributes<HTMLInputElement> & { label: string };
+type Props = JSX.InputHTMLAttributes<HTMLInputElement> & {
+    label: string;
+    aside?: { href: string; label: string };
+};
 
 export function FormInput(props: Props) {
-    const rest = omit(props, "label");
+    const rest = omit(props, "label", "aside");
+    const id = createUniqueId();
     return (
-        <label>
-            <p class="mb-1 font-semibold">{props.label}</p>
-            <input {...rest} class="border-line w-full rounded-md border p-3" />
-        </label>
+        <>
+            <div class="flex justify-between">
+                <label for={id} class="font-demibold">
+                    {props.label}
+                </label>
+                <Show when={props.aside}>
+                    {(aside) => (
+                        <a href={aside().href} class="cursor-pointer underline">
+                            {aside().label}
+                        </a>
+                    )}
+                </Show>
+            </div>
+            <input
+                id={id}
+                {...rest}
+                class="border-line w-full rounded-md border p-3"
+            />
+        </>
     );
 }
