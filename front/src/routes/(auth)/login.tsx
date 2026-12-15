@@ -1,9 +1,9 @@
-import { FormInput } from "../components/FormInput";
+import { FormInput } from "../../components/FormInput";
 
 function OAuthButton(props: { label: string; img: string }) {
     return (
         <div>
-            <button class="border-line flex w-full justify-center gap-3 rounded-md border p-3">
+            <button class="border-line flex w-full cursor-pointer justify-center gap-3 rounded-md border p-3">
                 <img src={props.img} class="max-w-5" />
                 Continuer avec le compte {props.label}
             </button>
@@ -13,8 +13,8 @@ function OAuthButton(props: { label: string; img: string }) {
 
 export default function Login() {
     return (
-        <div class="grid min-h-dvh place-items-center">
-            <div class="bg-surface border-line min-w-105 rounded-2xl border p-8">
+        <>
+            <div class="bg-surface border-line mb-4 min-w-105 rounded-2xl border p-8">
                 <h2 class="text-title mb-3 font-bold">Se connecter</h2>
                 <form class="flex flex-col gap-3">
                     <FormInput
@@ -22,7 +22,11 @@ export default function Login() {
                         label="E-mail"
                         placeholder="nom@example.fr"
                     />
-                    <FormInput type="password" label="Mot de passe" />
+                    <FormInput
+                        type="password"
+                        label="Mot de passe"
+                        aside={{ label: "Mot de passe oublié ?", href: "" }}
+                    />
                     <button
                         type="submit"
                         class="text-on-accent bg-accent cursor-pointer rounded-md p-3"
@@ -41,6 +45,12 @@ export default function Login() {
                     <OAuthButton label="Github" img="/github.svg" />
                 </div>
             </div>
-        </div>
+            <div class="flex justify-center gap-1">
+                <span>Pas encore de compte ?</span>
+                <a href="" class="cursor-pointer underline">
+                    Créer un compte
+                </a>
+            </div>
+        </>
     );
 }

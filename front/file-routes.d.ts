@@ -35,6 +35,18 @@ declare module "virtual:file-routes" {
   /** The flat route manifest, in scan order. */
   const routes: readonly [
     {
+      path: "/(auth)";
+      page: true;
+      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/(auth)"), Extract<"default", keyof typeof import("./src/routes/(auth)")>>>;
+      $$route?: undefined;
+    },
+    {
+      path: "/(auth)/login";
+      page: true;
+      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/(auth)/login"), Extract<"default", keyof typeof import("./src/routes/(auth)/login")>>>;
+      $$route?: undefined;
+    },
+    {
       path: "/*404";
       page: true;
       $component: FileRouteLazyRef<Pick<typeof import("./src/routes/[...404]"), Extract<"default", keyof typeof import("./src/routes/[...404]")>>>;
@@ -44,12 +56,6 @@ declare module "virtual:file-routes" {
       path: "/";
       page: true;
       $component: FileRouteLazyRef<Pick<typeof import("./src/routes/index"), Extract<"default", keyof typeof import("./src/routes/index")>>>;
-      $$route?: undefined;
-    },
-    {
-      path: "/login";
-      page: true;
-      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/login"), Extract<"default", keyof typeof import("./src/routes/login")>>>;
       $$route?: undefined;
     }
   ];
@@ -74,12 +80,21 @@ declare module "virtual:file-routes" {
       children?: undefined;
     },
     {
-      path: "/login";
-      id: "/login";
+      path: "/";
+      id: "/(auth)";
       page: true;
-      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/login"), Extract<"default", keyof typeof import("./src/routes/login")>>>;
+      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/(auth)"), Extract<"default", keyof typeof import("./src/routes/(auth)")>>>;
       $$route?: undefined;
-      children?: undefined;
+      children: readonly [
+        {
+          path: "/login";
+          id: "/login";
+          page: true;
+          $component: FileRouteLazyRef<Pick<typeof import("./src/routes/(auth)/login"), Extract<"default", keyof typeof import("./src/routes/(auth)/login")>>>;
+          $$route?: undefined;
+          children?: undefined;
+        }
+      ];
     }
   ];
 }
