@@ -1,4 +1,4 @@
-use crate::{TextFields, TextInput};
+use crate::{Chunk, TextData, TextFields};
 use tantivy::TantivyDocument;
 use tantivy::collector::TopDocs;
 use tantivy::query::QueryParser;
@@ -8,6 +8,7 @@ use tantivy::{Index, ReloadPolicy};
 #[derive(Clone)]
 struct RetriveScores {
     id: u64,
+    doc_id: u64,
     score: f32,
 }
 
@@ -17,6 +18,7 @@ pub struct TextOutput {
     pub body: String,
     pub id: u64,
     pub score: f32,
+    pub offset: u64,
 }
 
 fn get_texts_scores(
@@ -39,8 +41,13 @@ fn get_texts_scores(
     for (score, doc_address) in top_docs {
         let retrieved_doc = searcher.doc::<TantivyDocument>(doc_address)?;
         let id_value = retrieved_doc.get_first(fields.id).and_then(|v| v.as_u64());
+        let id_doc_value = retrieved_doc
+            .get_first(fields.doc_id)
+            .and_then(|v| v.as_u64());
+
         res.push(RetriveScores {
             id: id_value.expect("Document found without an ID"),
+            doc_id: id_doc_value.expect("Document found without an doc_ID"),
             score,
         });
     }
@@ -50,18 +57,29 @@ fn get_texts_scores(
 pub fn retrieve_texts(
     index: &Index,
     fields: &TextFields,
-    texts: &[TextInput],
+    global: &[TextData],
     query: &str,
 ) -> tantivy::Result<Vec<TextOutput>> {
     let scores: Vec<RetriveScores> = get_texts_scores(index, fields, query)?;
     let mut res: Vec<TextOutput> = Vec::new();
 
-    for RetriveScores { id, score } in scores {
-        let data: TextInput = texts[id as usize].clone();
+    for RetriveScores { id, doc_id, score } in scores {
+        let text = global
+            .iter()
+            .find(|text| text.id == doc_id)
+            .expect("TextData not found")
+            .clone();
+        let chunk: Chunk = text
+            .chunks
+            .iter()
+            .find(|chunk| chunk.id == id)
+            .expect("chunk not found")
+            .clone();
         res.push(TextOutput {
-            title: data.title,
-            body: data.body,
-            id,
+            title: chunk.title,
+            body: chunk.body,
+            id: chunk.id,
+            offset: chunk.offset,
             score,
         });
     }
