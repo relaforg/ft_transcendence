@@ -32,8 +32,6 @@ services:
     depends_on:
       db:
         condition: service_healthy
-    ports:
-      - "8080:8080"
 
   front:
     build:
@@ -45,8 +43,17 @@ services:
       API_URL: http://back:8080
     depends_on:
       - back
+
+  proxy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on: [front, back]
     ports:
-      - "3000:3000"
+      - "8443:8443"
+    volumes:
+      - ./caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
 
 volumes:
   db-data:
+  caddy-data:
