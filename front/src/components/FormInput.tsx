@@ -12,7 +12,7 @@ export function FormInput(props: Props) {
     return (
         <>
             <div class="flex justify-between">
-                <label for={id} class="font-demibold">
+                <label for={id} class="font-semibold">
                     {props.label}
                 </label>
                 <Show when={props.aside}>
