@@ -1,0 +1,16 @@
+{
+    servers {
+        listener_wrappers {
+            http_redirect
+            tls
+        }
+    }
+}
+https://localhost:8443 {
+    handle_path /api/* {
+        reverse_proxy back:8080
+    }
+    handle {
+        reverse_proxy front:3000
+    }
+}
