@@ -17,8 +17,8 @@ export function shake(form: HTMLFormElement, keys: Array<string>) {
     ).matches;
     for (const key of keys) {
         const el = form.elements.namedItem(key);
-        if (el instanceof HTMLInputElement) {
-            if (!isReduced) el.animate(shakeAnim, shakeTiming);
+        if (el instanceof HTMLInputElement && !isReduced) {
+            el.animate(shakeAnim, shakeTiming);
         }
     }
 }
