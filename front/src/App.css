@@ -29,6 +29,7 @@
     --on-accent: #1a1406;
     --accent-ink: #f5c46e; /* liens, texte en ambre */
     --accent-soft: #2a2316; /* ligne « Nouveau », fond léger */
+    --accent-hover: #ffc860;
 
     /* IA turquoise */
     --ai: #7fd6c8;
@@ -81,6 +82,7 @@
     --on-accent: #1b1a17;
     --accent-ink: #8a5300;
     --accent-soft: #fbf0dc;
+    --accent-hover: #d99320;
 
     --ai: #a6e3d7;
     --on-ai: #0b2b26;
@@ -137,6 +139,7 @@
     --color-on-accent: var(--on-accent);
     --color-accent-ink: var(--accent-ink);
     --color-accent-soft: var(--accent-soft);
+    --color-accent-hover: var(--accent-hover);
 
     /* bg-ai text-on-ai, text-ai-ink, bg-ai-soft, border-ai-line, bg-ai-mark */
     --color-ai: var(--ai);
