@@ -3,44 +3,10 @@ import { FormInput } from "../../components/FormInput";
 import type { components } from "../../openapi_schema";
 import { useNavigate } from "@solidjs/router";
 import { paths } from "../../router";
+import OAuthButton from "../../components/OAuthButton";
+import { shake } from "../../utils/shake";
 
 type Login = components["schemas"]["Login"];
-
-const shakeAnim = [
-    { transform: "translateX(0)" },
-    { transform: "translateX(5px)" },
-    { transform: "translateX(-5px)" },
-    { transform: "translateX(5px)" },
-    { transform: "translateX(0)" },
-];
-
-const shakeTiming = {
-    duration: 500,
-    iterations: 1,
-};
-
-function shake(form: HTMLFormElement, keys: Array<string>) {
-    const isReduced = window.matchMedia(
-        `(prefers-reduced-motion: reduce)`,
-    ).matches;
-    for (const key of keys) {
-        const el = form.elements.namedItem(key);
-        if (el instanceof HTMLInputElement) {
-            if (!isReduced) el.animate(shakeAnim, shakeTiming);
-        }
-    }
-}
-
-function OAuthButton(props: { label: string; img: string }) {
-    return (
-        <div>
-            <button class="border-line hover:bg-line-soft flex w-full cursor-pointer justify-center gap-3 rounded-md border p-3">
-                <img src={props.img} class="max-w-5" />
-                Continuer avec le compte {props.label}
-            </button>
-        </div>
-    );
-}
 
 function LoginForm() {
     const [err, setErr] = createSignal<string>();
