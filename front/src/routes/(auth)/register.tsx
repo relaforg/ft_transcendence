@@ -1,4 +1,4 @@
-import { createSignal, Show, Signal } from "solid-js";
+import { createSignal, Show } from "solid-js";
 import { FormInput } from "../../components/FormInput";
 import type { components } from "../../openapi_schema";
 import { useNavigate, useSearchParams } from "@solidjs/router";
