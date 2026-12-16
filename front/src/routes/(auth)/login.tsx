@@ -51,6 +51,7 @@ function LoginForm() {
         e: SubmitEvent & { currentTarget: HTMLFormElement },
     ) {
         e.preventDefault();
+        clearErr();
         const data = new FormData(e.currentTarget);
         const email = String(data.get("email"));
         const password = String(data.get("password"));
