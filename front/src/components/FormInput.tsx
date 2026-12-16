@@ -25,8 +25,8 @@ export function FormInput(props: Props) {
             </div>
             <input
                 id={id}
+                class="border-line aria-invalid:border-danger w-full rounded-md border p-3"
                 {...rest}
-                class="border-line w-full rounded-md border p-3"
             />
         </>
     );

@@ -6,6 +6,31 @@ import { paths } from "../../router";
 
 type Login = components["schemas"]["Login"];
 
+const shakeAnim = [
+    { transform: "translateX(0)" },
+    { transform: "translateX(5px)" },
+    { transform: "translateX(-5px)" },
+    { transform: "translateX(5px)" },
+    { transform: "translateX(0)" },
+];
+
+const shakeTiming = {
+    duration: 500,
+    iterations: 1,
+};
+
+function shake(form: HTMLFormElement, keys: Array<string>) {
+    const isReduced = window.matchMedia(
+        `(prefers-reduced-motion: reduce)`,
+    ).matches;
+    for (const key of keys) {
+        const el = form.elements.namedItem(key);
+        if (el instanceof HTMLInputElement) {
+            if (!isReduced) el.animate(shakeAnim, shakeTiming);
+        }
+    }
+}
+
 function OAuthButton(props: { label: string; img: string }) {
     return (
         <div>
@@ -19,6 +44,7 @@ function OAuthButton(props: { label: string; img: string }) {
 
 function LoginForm() {
     const [err, setErr] = createSignal<string>();
+    const [fieldErr, setFieldErr] = createSignal<Array<string>>();
     const navigate = useNavigate();
 
     async function handleSubmit(
@@ -26,9 +52,29 @@ function LoginForm() {
     ) {
         e.preventDefault();
         const data = new FormData(e.currentTarget);
+        const email = String(data.get("email"));
+        const password = String(data.get("password"));
+
+        const form = e.currentTarget;
+
+        const expression: RegExp =
+            /^(?=.{1,254}$)(?=.{1,64}@)[-!#$%&'*+/0-9=?A-Z^_`a-z{|}~]+(\.[-!#$%&'*+/0-9=?A-Z^_`a-z{|}~]+)*@[A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?(\.[A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?)*$/;
+        if (!expression.test(email)) {
+            setErr("Invalid email");
+            setFieldErr(["email"]);
+            shake(form, ["email"]);
+            return;
+        }
+        if (password.length > 128) {
+            setErr("Password too long > 128");
+            setFieldErr(["password"]);
+            shake(form, ["password"]);
+            return;
+        }
+
         const body: Login = {
-            email: String(data.get("email")),
-            password: String(data.get("password")),
+            email,
+            password,
         };
 
         const res = await fetch("/api/auth/login", {
@@ -38,7 +84,11 @@ function LoginForm() {
         });
         if (!res.ok) {
             if (res.status == 500) setErr("Server not available");
-            else setErr("Invalid credentials");
+            else {
+                setErr("Invalid credentials");
+                setFieldErr(["email", "password"]);
+                shake(form, ["email", "password"]);
+            }
             return;
         }
         navigate(paths);
@@ -46,6 +96,7 @@ function LoginForm() {
 
     function clearErr() {
         setErr("");
+        setFieldErr([]);
     }
 
     return (
@@ -56,6 +107,10 @@ function LoginForm() {
                 type="text"
                 label="E-mail"
                 placeholder="nom@example.fr"
+                required
+                aria-invalid={
+                    fieldErr()?.includes("email") ? "true" : undefined
+                }
             />
             <FormInput
                 onInput={clearErr}
@@ -63,6 +118,10 @@ function LoginForm() {
                 type="password"
                 label="Mot de passe"
                 aside={{ label: "Mot de passe oublié ?", href: "" }}
+                required
+                aria-invalid={
+                    fieldErr()?.includes("password") ? "true" : undefined
+                }
             />
             <button
                 type="submit"
