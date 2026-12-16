@@ -122,7 +122,7 @@ export default function Login() {
             </div>
             <div class="flex justify-center gap-1">
                 <span>Pas encore de compte ?</span>
-                <a href="" class="cursor-pointer underline">
+                <a href={paths.register()} class="cursor-pointer underline">
                     Créer un compte
                 </a>
             </div>
