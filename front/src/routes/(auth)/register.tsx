@@ -1,17 +1,18 @@
-import { createSignal, Show } from "solid-js";
+import { createSignal, Show, Signal } from "solid-js";
 import { FormInput } from "../../components/FormInput";
 import type { components } from "../../openapi_schema";
-import { useNavigate } from "@solidjs/router";
+import { useNavigate, useSearchParams } from "@solidjs/router";
 import { paths } from "../../router";
 import OAuthButton from "../../components/OAuthButton";
 import { shake } from "../../utils/shake";
 
 type Register = components["schemas"]["Register"];
 
-function RegisterForm() {
+function RegisterForm(props: { setEmail: (v: string) => void }) {
     const [err, setErr] = createSignal<string>();
     const [fieldErr, setFieldErr] = createSignal<Array<string>>();
     const navigate = useNavigate();
+    const [search] = useSearchParams<{ email?: string }>();
 
     async function handleSubmit(
         e: SubmitEvent & { currentTarget: HTMLFormElement },
@@ -92,7 +93,11 @@ function RegisterForm() {
                 aria-invalid={fieldErr()?.includes("name") ? "true" : undefined}
             />
             <FormInput
-                onInput={clearErr}
+                defaultValue={search.email}
+                onInput={(e) => {
+                    props.setEmail(e.currentTarget.value);
+                    clearErr();
+                }}
                 name="email"
                 type="text"
                 label="E-mail"
@@ -138,11 +143,15 @@ function RegisterForm() {
 }
 
 export default function Register() {
+    const [search] = useSearchParams<{ email?: string }>();
+    const [email, setEmail] = createSignal<string | undefined>(
+        () => search.email,
+    );
     return (
         <>
             <div class="bg-surface border-line mb-4 min-w-105 rounded-2xl border p-8">
                 <h2 class="text-title mb-3 font-bold">Créer un compte</h2>
-                <RegisterForm />
+                <RegisterForm setEmail={setEmail} />
                 <div class="my-4 flex items-center gap-3">
                     <span class="bg-line h-px flex-1" />
                     <span>ou</span>
@@ -156,7 +165,10 @@ export default function Register() {
             </div>
             <div class="flex justify-center gap-1">
                 <span>Déjà un compte ?</span>
-                <a href={paths.login()} class="cursor-pointer underline">
+                <a
+                    href={paths.login({ email: email() })}
+                    class="cursor-pointer underline"
+                >
                     Se connecter
                 </a>
             </div>

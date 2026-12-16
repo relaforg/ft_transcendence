@@ -1,17 +1,18 @@
 import { createSignal, Show } from "solid-js";
 import { FormInput } from "../../components/FormInput";
 import type { components } from "../../openapi_schema";
-import { useNavigate } from "@solidjs/router";
+import { useNavigate, useSearchParams } from "@solidjs/router";
 import { paths } from "../../router";
 import OAuthButton from "../../components/OAuthButton";
 import { shake } from "../../utils/shake";
 
 type Login = components["schemas"]["Login"];
 
-function LoginForm() {
+function LoginForm(props: { setEmail: (v: string) => void }) {
     const [err, setErr] = createSignal<string>();
     const [fieldErr, setFieldErr] = createSignal<Array<string>>();
     const navigate = useNavigate();
+    const [search] = useSearchParams<{ email?: string }>();
 
     async function handleSubmit(
         e: SubmitEvent & { currentTarget: HTMLFormElement },
@@ -69,7 +70,11 @@ function LoginForm() {
     return (
         <form class="flex flex-col gap-3" onSubmit={handleSubmit}>
             <FormInput
-                onInput={clearErr}
+                defaultValue={search.email}
+                onInput={(e) => {
+                    props.setEmail(e.currentTarget.value);
+                    clearErr();
+                }}
                 name="email"
                 type="text"
                 label="E-mail"
@@ -104,11 +109,15 @@ function LoginForm() {
 }
 
 export default function Login() {
+    const [search] = useSearchParams<{ email?: string }>();
+    const [email, setEmail] = createSignal<string | undefined>(
+        () => search.email,
+    );
     return (
         <>
             <div class="bg-surface border-line mb-4 min-w-105 rounded-2xl border p-8">
                 <h2 class="text-title mb-3 font-bold">Se connecter</h2>
-                <LoginForm />
+                <LoginForm setEmail={setEmail} />
                 <div class="my-4 flex items-center gap-3">
                     <span class="bg-line h-px flex-1" />
                     <span>ou</span>
@@ -122,7 +131,10 @@ export default function Login() {
             </div>
             <div class="flex justify-center gap-1">
                 <span>Pas encore de compte ?</span>
-                <a href={paths.register()} class="cursor-pointer underline">
+                <a
+                    href={paths.register({ email: email() })}
+                    class="cursor-pointer underline"
+                >
                     Créer un compte
                 </a>
             </div>
