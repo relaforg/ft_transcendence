@@ -29,6 +29,7 @@ export default defineConfig({
         // if you have few tests, try commenting this
         // out to improve performance:
         isolate: false,
+        passWithNoTests: true,
     },
     build: {
         target: "esnext",
