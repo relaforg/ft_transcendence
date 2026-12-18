@@ -14,7 +14,6 @@ struct RetriveScores {
 
 #[derive(Clone)]
 pub struct TextOutput {
-    pub title: String,
     pub body: String,
     pub id: u64,
     pub score: f32,
@@ -76,7 +75,6 @@ pub fn retrieve_texts(
             .expect("chunk not found")
             .clone();
         res.push(TextOutput {
-            title: chunk.title,
             body: chunk.body,
             id: chunk.id,
             offset: chunk.offset,
