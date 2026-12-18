@@ -1,7 +1,7 @@
 COMPOSE     := docker compose
 COMPOSE_DEV := $(COMPOSE) -f compose.yaml -f compose.dev.yaml
 
-.PHONY: all up dev down logs ps clean fclean re
+.PHONY: all up dev rag down logs ps clean fclean re
 
 # Production (détaché) : make / make up
 all: up
@@ -12,6 +12,10 @@ up: .env
 # Développement (premier plan, Ctrl+C pour arrêter) : make dev
 dev: .env
 	$(COMPOSE_DEV) up --build -V
+
+# Exécute le binaire RAG dans le conteneur de développement
+rag: .env
+	$(COMPOSE_DEV) run --build --rm --no-deps --user 0 back sh -c 'export DEBIAN_FRONTEND=noninteractive; apt-get update && apt-get install -y pkg-config libssl-dev g++ && cargo run --no-default-features --features rag --bin rag'
 
 ## db         : lance uniquement Postgres
 db:

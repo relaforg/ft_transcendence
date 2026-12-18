@@ -1,5 +1,5 @@
-use crate::{Chunk, TextFields, Rag};
-use tantivy::{ IndexWriter, doc};
+use crate::{Chunk, Rag, TextFields};
+use tantivy::{IndexWriter, doc};
 
 pub fn index_chunks(rag: &Rag, fields: &TextFields, chunks: &[Chunk]) -> tantivy::Result<()> {
     let mut index_writer: IndexWriter = rag.ttv_index.writer(50_000_000)?;
